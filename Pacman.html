@@ -1,0 +1,98 @@
+import pygame
+import random
+
+# Inicializar Pygame
+pygame.init()
+
+# Configuración de pantalla
+ANCHO, ALTO = 600, 600
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Juego SST - Pacman Style")
+
+# Colores
+NEGRO = (0, 0, 0)
+BLANCO = (255, 255, 255)
+AZUL = (0, 0, 255)
+ROJO = (255, 0, 0)
+VERDE = (0, 255, 0)
+
+# Jugador (trabajador)
+jugador = pygame.Rect(300, 300, 20, 20)
+velocidad_jugador = 5
+
+# Prevencionistas
+prevencionistas = [pygame.Rect(random.randint(0, ANCHO-20), random.randint(0, ALTO-20), 20, 20) for _ in range(3)]
+velocidad_prev = 2
+
+# Ítems de protección
+items = [pygame.Rect(random.randint(0, ANCHO-20), random.randint(0, ALTO-20), 15, 15) for _ in range(10)]
+
+# Puntuación
+puntaje = 0
+fuente = pygame.font.SysFont(None, 36)
+
+# Reloj
+clock = pygame.time.Clock()
+ejecutando = True
+
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    # Movimiento jugador
+    teclas = pygame.key.get_pressed()
+    if teclas[pygame.K_LEFT] and jugador.left > 0:
+        jugador.x -= velocidad_jugador
+    if teclas[pygame.K_RIGHT] and jugador.right < ANCHO:
+        jugador.x += velocidad_jugador
+    if teclas[pygame.K_UP] and jugador.top > 0:
+        jugador.y -= velocidad_jugador
+    if teclas[pygame.K_DOWN] and jugador.bottom < ALTO:
+        jugador.y += velocidad_jugador
+
+    # Movimiento prevencionistas hacia el jugador
+    for p in prevencionistas:
+        if p.x < jugador.x:
+            p.x += velocidad_prev
+        if p.x > jugador.x:
+            p.x -= velocidad_prev
+        if p.y < jugador.y:
+            p.y += velocidad_prev
+        if p.y > jugador.y:
+            p.y -= velocidad_prev
+
+    # Colisiones con ítems
+    for item in items[:]:
+        if jugador.colliderect(item):
+            items.remove(item)
+            puntaje += 10
+
+    # Colisiones con prevencionistas
+    for p in prevencionistas:
+        if jugador.colliderect(p):
+            ejecutando = False
+
+    # Dibujar
+    pantalla.fill(NEGRO)
+    pygame.draw.rect(pantalla, AZUL, jugador)
+    for p in prevencionistas:
+        pygame.draw.rect(pantalla, ROJO, p)
+    for item in items:
+        pygame.draw.rect(pantalla, VERDE, item)
+
+    # Mostrar puntaje
+    texto = fuente.render(f"Puntaje: {puntaje}", True, BLANCO)
+    pantalla.blit(texto, (10, 10))
+
+    pygame.display.flip()
+    clock.tick(30)
+
+# Pantalla final
+pantalla.fill(NEGRO)
+texto_final = fuente.render(f"¡Te atraparon! Puntaje final: {puntaje}", True, BLANCO)
+pantalla.blit(texto_final, (ANCHO//6, ALTO//2))
+pygame.display.flip()
+pygame.time.wait(3000)
+
+pygame.quit()
